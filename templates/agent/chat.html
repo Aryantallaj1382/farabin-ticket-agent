@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دستیار پشتیبانی FleetVision</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="stylesheet" href="{% static 'agent/chat.css' %}">
+</head>
+<body>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">FV</span>
+      <div>
+        <h1>دستیار پشتیبانی FleetVision</h1>
+        <p>نسخه آزمایشی • پاسخ بر اساس مستندات محصول</p>
+      </div>
+    </div>
+    <button id="resetBtn" class="ghost" type="button">گفتگوی جدید</button>
+  </header>
+
+  <section id="chat" class="chat" aria-live="polite"></section>
+
+  <div class="chips" id="chips">
+    <button class="chip" type="button" data-q="توضیح بده ببین این نرم‌افزار چیه و چه قابلیت و ویژگی‌هایی داره؟">این نرم‌افزار چیه و چه کار می‌کنه؟</button>
+    <button class="chip" type="button" data-q="چطور می‌تونم یک محدوده جغرافیایی (ژئوفنس) تعریف کنم؟">چطور ژئوفنس تعریف کنم؟</button>
+    <button class="chip" type="button" data-q="سامانه از چه ماژول‌هایی تشکیل شده است؟">ماژول‌های سامانه</button>
+    <button class="chip" type="button" data-q="چه ردیاب‌هایی رو پشتیبانی می‌کنید؟">چه دستگاه‌هایی پشتیبانی می‌شود؟</button>
+    <button class="chip" type="button" data-q="نقشه رهگیری لود نمی‌شه و خطا می‌ده">نقشه لود نمی‌شود</button>
+    <button class="chip" type="button" data-q="می‌خوایم یک ماژول پرداخت آنلاین به سیستم اضافه بشه">درخواست توسعه</button>
+    <button class="chip" type="button" data-q="می‌خوام با پشتیبانی صحبت کنم">تماس با پشتیبانی</button>
+  </div>
+
+  <form id="composer" class="composer" autocomplete="off">
+    <input id="input" type="text" placeholder="سوال خود را بنویسید…" autocomplete="off" autofocus>
+    <button type="submit">ارسال</button>
+  </form>
+
+  <footer class="hint">فاز تست • همه گفتگوها در دیتابیس ذخیره می‌شود • نشست: <span id="sess"></span></footer>
+</main>
+<script src="{% static 'agent/chat.js' %}"></script>
+</body>
+</html>

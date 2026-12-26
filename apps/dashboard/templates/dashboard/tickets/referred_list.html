@@ -1,0 +1,133 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}تیکت‌های ارجاع‌شده | فرابین{% endblock %}
+
+{% block page_title %}تیکت‌های ارجاع‌شده{% endblock %}
+
+{% block content %}
+
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+            <h3 class="font-bold text-lg">تیکت‌های ارجاع‌شده به من</h3>
+            <p class="text-sm text-slate-400 mt-2">
+                فهرست تیکت‌هایی که برای شما ارجاع داده شده‌اند
+            </p>
+        </div>
+
+        <span class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold">
+            {{ total_tickets }} تیکت
+        </span>
+    </div>
+
+    {% if tickets %}
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+
+                <thead class="bg-slate-50 text-slate-500">
+                    <tr>
+                        <th class="p-4">شماره تیکت</th>
+                        <th class="p-4">موضوع</th>
+                        <th class="p-4">مشتری</th>
+                        <th class="p-4">دسته‌بندی</th>
+                        <th class="p-4">وضعیت</th>
+                        <th class="p-4">تاریخ ثبت</th>
+                        <th class="p-4">عملیات</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+
+                    {% for ticket in tickets %}
+                        <tr class="hover:bg-slate-50">
+
+                            <td class="p-4 font-bold text-blue-600">
+                                {{ ticket.ticket_number }}
+                            </td>
+
+                            <td class="p-4 font-medium">
+                                {{ ticket.subject }}
+                            </td>
+
+                            <td class="p-4">
+                                {{ ticket.customer.get_full_name|default:ticket.customer.username }}
+                            </td>
+
+                            <td class="p-4">
+                                {{ ticket.category.name|default:"-" }}
+                            </td>
+
+                            <td class="p-4">
+                                {{ ticket.get_status_display }}
+                            </td>
+
+                            <td class="p-4 text-slate-500">
+                                {{ ticket.created_at|date:"Y/m/d H:i" }}
+                            </td>
+
+                            <td class="p-4">
+                                <a href="{% url 'dashboard:ticket_detail' ticket.pk %}"
+                                   class="inline-flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-100 px-4 py-2 rounded-lg">
+                                    مشاهده
+                                </a>
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="p-5 border-t border-slate-100 flex items-center justify-between">
+
+                <span class="text-sm text-slate-500">
+                    صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+                </span>
+
+                <div class="flex gap-2">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}"
+                           class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm">
+                            قبلی
+                        </a>
+                    {% endif %}
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}"
+                           class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-sm">
+                            بعدی
+                        </a>
+                    {% endif %}
+
+                </div>
+            </div>
+        {% endif %}
+
+    {% else %}
+
+        <div class="py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="ticket" class="w-8 h-8 text-slate-400"></i>
+            </div>
+
+            <h3 class="font-bold text-slate-700">
+                هیچ تیکتی به شما ارجاع داده نشده است
+            </h3>
+
+            <p class="text-sm text-slate-400 mt-2">
+                در صورت ارجاع تیکت، در این قسمت نمایش داده می‌شود.
+            </p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

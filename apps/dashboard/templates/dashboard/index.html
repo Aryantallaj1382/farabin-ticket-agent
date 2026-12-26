@@ -1,0 +1,624 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}داشبورد | فرابین{% endblock %}
+
+{% block page_title %}داشبورد مدیریتی{% endblock %}
+
+{% block content %}
+
+<div class="space-y-7" dir="rtl">
+
+    <!-- Welcome Header -->
+    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-blue-700 via-blue-600 to-indigo-600 p-7 md:p-9 text-white shadow-lg shadow-blue-100">
+
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+
+            <div>
+                <span class="inline-flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-lg text-xs text-blue-50 mb-4">
+                    <span class="w-2 h-2 bg-green-400 rounded-full"></span>
+                    سیستم پشتیبانی فعال است
+                </span>
+
+                <h1 class="text-2xl md:text-3xl font-extrabold">
+                    به فرابین خوش آمدید
+                </h1>
+
+                <p class="text-blue-100 text-sm mt-3 leading-7">
+                    از این بخش می‌توانید وضعیت تیکت‌ها، کاربران و عملکرد سیستم پشتیبانی را مدیریت کنید.
+                </p>
+            </div>
+
+            <div class="hidden md:flex w-24 h-24 rounded-3xl bg-white/10 border border-white/20 items-center justify-center">
+                <i data-lucide="layout-dashboard" class="w-12 h-12 text-white"></i>
+            </div>
+
+        </div>
+
+        <div class="absolute -left-12 -bottom-24 w-64 h-64 rounded-full bg-white/5"></div>
+        <div class="absolute left-40 -top-20 w-48 h-48 rounded-full bg-white/5"></div>
+
+    </div>
+
+
+    <!-- Main Statistics -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+
+        <!-- Total Tickets -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">
+                        کل تیکت‌ها
+                    </p>
+
+                    <h3 class="text-3xl font-extrabold text-gray-800 mt-3">
+                        {{ total_tickets }}
+                    </h3>
+
+                    <p class="text-xs text-gray-400 mt-2">
+                        مجموع درخواست‌های ثبت‌شده
+                    </p>
+                </div>
+
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="tickets" class="w-7 h-7"></i>
+                </div>
+
+            </div>
+
+            <div class="mt-5 h-1.5 rounded-full bg-blue-50 overflow-hidden">
+                <div class="h-full w-full bg-blue-500 rounded-full"></div>
+            </div>
+
+        </div>
+
+
+        <!-- Open Tickets -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">
+                        تیکت‌های باز
+                    </p>
+
+                    <h3 class="text-3xl font-extrabold text-blue-600 mt-3">
+                        {{ open_tickets }}
+                    </h3>
+
+                    <p class="text-xs text-gray-400 mt-2">
+                        درخواست‌های در انتظار رسیدگی
+                    </p>
+                </div>
+
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="inbox" class="w-7 h-7"></i>
+                </div>
+
+            </div>
+
+            <div class="mt-5 h-1.5 rounded-full bg-blue-50 overflow-hidden">
+                <div class="h-full w-full bg-blue-500 rounded-full"></div>
+            </div>
+
+        </div>
+
+
+        <!-- In Progress -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">
+                        در حال بررسی
+                    </p>
+
+                    <h3 class="text-3xl font-extrabold text-orange-500 mt-3">
+                        {{ in_progress_tickets }}
+                    </h3>
+
+                    <p class="text-xs text-gray-400 mt-2">
+                        تیکت‌های در دست بررسی
+                    </p>
+                </div>
+
+                <div class="w-14 h-14 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                    <i data-lucide="clock-3" class="w-7 h-7"></i>
+                </div>
+
+            </div>
+
+            <div class="mt-5 h-1.5 rounded-full bg-orange-50 overflow-hidden">
+                <div class="h-full w-full bg-orange-400 rounded-full"></div>
+            </div>
+
+        </div>
+
+
+        <!-- Closed Tickets -->
+        <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
+
+            <div class="flex items-center justify-between">
+
+                <div>
+                    <p class="text-sm text-gray-500 font-medium">
+                        تیکت‌های بسته‌شده
+                    </p>
+
+                    <h3 class="text-3xl font-extrabold text-green-600 mt-3">
+                        {{ closed_tickets }}
+                    </h3>
+
+                    <p class="text-xs text-gray-400 mt-2">
+                        درخواست‌های تکمیل‌شده
+                    </p>
+                </div>
+
+                <div class="w-14 h-14 rounded-2xl bg-green-50 text-green-600 flex items-center justify-center">
+                    <i data-lucide="check-circle" class="w-7 h-7"></i>
+                </div>
+
+            </div>
+
+            <div class="mt-5 h-1.5 rounded-full bg-green-50 overflow-hidden">
+                <div class="h-full w-full bg-green-500 rounded-full"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Users Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Customers -->
+        <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+
+            <div class="flex items-center justify-between">
+
+                <div class="flex items-center gap-4">
+
+                    <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                        <i data-lucide="users" class="w-7 h-7"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-sm text-gray-500">
+                            تعداد مشتریان
+                        </p>
+
+                        <h3 class="text-2xl font-extrabold text-gray-800 mt-1">
+                            {{ total_customers }}
+                        </h3>
+                    </div>
+
+                </div>
+
+                <span class="text-xs bg-purple-50 text-purple-600 px-3 py-2 rounded-lg">
+                    مشتریان
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Agents -->
+        <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+
+            <div class="flex items-center justify-between">
+
+                <div class="flex items-center gap-4">
+
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                        <i data-lucide="headset" class="w-7 h-7"></i>
+                    </div>
+
+                    <div>
+                        <p class="text-sm text-gray-500">
+                            کارشناسان پشتیبانی
+                        </p>
+
+                        <h3 class="text-2xl font-extrabold text-gray-800 mt-1">
+                            {{ total_agents }}
+                        </h3>
+                    </div>
+
+                </div>
+
+                <span class="text-xs bg-cyan-50 text-cyan-600 px-3 py-2 rounded-lg">
+                    کارشناسان
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+<!-- Projects -->
+<div>
+    <div class="mb-4">
+        <h2 class="text-lg font-bold text-gray-800">
+            پروژه‌ها و سایت‌های تحت پشتیبانی
+        </h2>
+
+        <p class="text-sm text-gray-400 mt-1">
+            مشاهده پروژه‌هایی که مشکلات و درخواست‌های پشتیبانی به آن‌ها مربوط می‌شود
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+
+        {% for project in projects %}
+
+            <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm">
+
+                <div class="flex items-start justify-between gap-3">
+
+                    <div class="flex items-center gap-3 min-w-0">
+
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="globe" class="w-6 h-6"></i>
+                        </div>
+
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-gray-800 truncate">
+                                {{ project.name }}
+                            </h3>
+
+
+                        </div>
+
+                    </div>
+
+                    <span class="text-xs bg-green-50 text-green-700 px-2.5 py-1.5 rounded-lg shrink-0">
+                        فعال
+                    </span>
+
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-gray-100">
+
+
+                    <div class="flex items-center justify-between mt-4">
+
+                        <span class="text-xs text-gray-400">
+                            تعداد تیکت‌ها:
+                        </span>
+
+                        <span class="text-sm font-bold text-indigo-600">
+                            {{ project.tickets.count }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-span-full bg-white border border-gray-100 rounded-2xl p-8 text-center">
+                <i data-lucide="folder-open" class="w-10 h-10 mx-auto text-gray-300"></i>
+
+                <p class="text-sm text-gray-500 mt-3">
+                    هنوز پروژه‌ای ثبت نشده است.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+
+    <!-- Quick Access -->
+    <div>
+
+        <div class="mb-4">
+            <h2 class="text-lg font-bold text-gray-800">
+                دسترسی سریع
+            </h2>
+
+            <p class="text-sm text-gray-400 mt-1">
+                دسترسی به بخش‌های پرکاربرد پنل مدیریت
+            </p>
+        </div>
+
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+
+            <a
+                href="{% url 'dashboard:tickets' %}"
+                class="group bg-white border border-gray-100 rounded-2xl p-5 flex items-center justify-between hover:border-blue-200 hover:shadow-md transition"
+            >
+
+                <div class="flex items-center gap-4">
+
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
+                        <i data-lucide="ticket" class="w-6 h-6"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-gray-800">
+                            مدیریت تیکت‌ها
+                        </h3>
+
+                        <p class="text-xs text-gray-400 mt-1">
+                            مشاهده و پاسخ به درخواست‌ها
+                        </p>
+                    </div>
+
+                </div>
+
+                <i data-lucide="chevron-left" class="w-5 h-5 text-gray-300 group-hover:text-blue-600 transition"></i>
+
+            </a>
+
+
+            <a
+                href="/admin/accounts/user/"
+                class="group bg-white border border-gray-100 rounded-2xl p-5 flex items-center justify-between hover:border-purple-200 hover:shadow-md transition"
+            >
+
+                <div class="flex items-center gap-4">
+
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-gray-800">
+                            مدیریت کاربران
+                        </h3>
+
+                        <p class="text-xs text-gray-400 mt-1">
+                            مدیریت مشتریان و کارشناسان
+                        </p>
+                    </div>
+
+                </div>
+
+                <i data-lucide="chevron-left" class="w-5 h-5 text-gray-300 group-hover:text-purple-600 transition"></i>
+
+            </a>
+
+
+            <a
+                href="/admin/"
+                class="group bg-white border border-gray-100 rounded-2xl p-5 flex items-center justify-between hover:border-orange-200 hover:shadow-md transition"
+            >
+
+                <div class="flex items-center gap-4">
+
+                    <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition">
+                        <i data-lucide="settings" class="w-6 h-6"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-gray-800">
+                            مدیریت سیستم
+                        </h3>
+
+                        <p class="text-xs text-gray-400 mt-1">
+                            تنظیمات و مدیریت اطلاعات
+                        </p>
+                    </div>
+
+                </div>
+
+                <i data-lucide="chevron-left" class="w-5 h-5 text-gray-300 group-hover:text-orange-600 transition"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Recent Tickets -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+
+        <!-- Header -->
+        <div class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+            <div class="flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                </div>
+
+                <div>
+                    <h2 class="font-bold text-gray-800">
+                        آخرین تیکت‌های ثبت‌شده
+                    </h2>
+
+                    <p class="text-xs text-gray-400 mt-1">
+                        جدیدترین درخواست‌های ثبت‌شده در سیستم
+                    </p>
+                </div>
+
+            </div>
+
+
+            <a
+                href="{% url 'dashboard:tickets' %}"
+                class="inline-flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 font-semibold transition"
+            >
+                مشاهده همه تیکت‌ها
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </a>
+
+        </div>
+
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+
+            <table class="w-full text-sm text-right whitespace-nowrap">
+
+                <thead class="bg-gray-50/80 text-gray-500">
+
+                    <tr>
+                        <th class="px-6 py-4 font-semibold">شماره تیکت</th>
+                        <th class="px-6 py-4 font-semibold">موضوع</th>
+                        <th class="px-6 py-4 font-semibold">مشتری</th>
+                        <th class="px-6 py-4 font-semibold">وضعیت</th>
+                        <th class="px-6 py-4 font-semibold">اولویت</th>
+                        <th class="px-6 py-4 font-semibold">تاریخ ثبت</th>
+                        <th class="px-6 py-4 font-semibold text-center">عملیات</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody class="divide-y divide-gray-100">
+
+                    {% for ticket in recent_tickets %}
+
+                        <tr class="hover:bg-blue-50/30 transition">
+
+                            <td class="px-6 py-4 font-bold text-blue-600">
+                                #{{ ticket.ticket_number }}
+                            </td>
+
+
+                            <td class="px-6 py-4">
+                                <span class="font-semibold text-gray-800">
+                                    {{ ticket.subject }}
+                                </span>
+                            </td>
+
+
+                            <td class="px-6 py-4 text-gray-600">
+                                <div class="flex items-center gap-2">
+
+                                    <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold">
+                                        {{ ticket.customer.username|slice:":1"|upper }}
+                                    </div>
+
+                                    {{ ticket.customer.get_full_name|default:ticket.customer.username }}
+
+                                </div>
+                            </td>
+
+
+                            <td class="px-6 py-4">
+
+                                {% if ticket.status == "open" %}
+                                    <span class="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                        باز
+                                    </span>
+
+                                {% elif ticket.status == "in_progress" %}
+                                    <span class="bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                        در حال بررسی
+                                    </span>
+
+                                {% elif ticket.status == "waiting" %}
+                                    <span class="bg-yellow-50 text-yellow-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                        منتظر پاسخ
+                                    </span>
+
+                                {% elif ticket.status == "answered" %}
+                                    <span class="bg-green-50 text-green-700 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                        پاسخ داده شده
+                                    </span>
+
+                                {% elif ticket.status == "closed" %}
+                                    <span class="bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg text-xs font-semibold">
+                                        بسته شده
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="px-6 py-4">
+
+                                {% if ticket.priority == "urgent" %}
+                                    <span class="text-red-600 font-bold text-xs">● فوری</span>
+
+                                {% elif ticket.priority == "high" %}
+                                    <span class="text-orange-600 font-semibold text-xs">● زیاد</span>
+
+                                {% elif ticket.priority == "medium" %}
+                                    <span class="text-blue-600 font-semibold text-xs">● متوسط</span>
+
+                                {% else %}
+                                    <span class="text-gray-500 text-xs">● کم</span>
+                                {% endif %}
+
+                            </td>
+
+
+                            <td class="px-6 py-4 text-xs text-gray-500">
+                                {{ ticket.created_at|date:"Y/m/d H:i" }}
+                            </td>
+
+
+                            <td class="px-6 py-4 text-center">
+
+                                <a
+                                    href="{% url 'dashboard:ticket_detail' ticket.pk %}"
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition"
+                                    title="مشاهده گفتگو"
+                                >
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="py-16 text-center">
+
+                                <div class="flex flex-col items-center">
+
+                                    <div class="w-16 h-16 rounded-2xl bg-gray-50 text-gray-300 flex items-center justify-center mb-4">
+                                        <i data-lucide="inbox" class="w-8 h-8"></i>
+                                    </div>
+
+                                    <h3 class="font-bold text-gray-600">
+                                        هنوز تیکتی ثبت نشده است
+                                    </h3>
+
+                                    <p class="text-sm text-gray-400 mt-2">
+                                        پس از ثبت اولین تیکت، اطلاعات آن در این بخش نمایش داده می‌شود.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+{% endblock %}

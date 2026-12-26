@@ -1,0 +1,755 @@
+
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ ticket.ticket_number }} | فرابین{% endblock %}
+{% block page_title %}جزئیات تیکت{% endblock %}
+
+{% block content %}
+
+<div dir="rtl" class="space-y-6">
+
+    <!-- Header -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 md:p-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+
+            <div class="flex items-start gap-4">
+
+                <a href="{% url 'dashboard:tickets' %}"
+                   class="w-11 h-11 shrink-0 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-blue-600 flex items-center justify-center transition">
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </a>
+
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+                            {{ ticket.ticket_number }}
+                        </span>
+
+                        <span class="text-xs text-slate-400">
+                            ثبت شده در {{ ticket.created_at|date:"Y/m/d - H:i" }}
+                        </span>
+                    </div>
+
+                    <h1 class="text-xl md:text-2xl font-bold text-slate-800">
+                        {{ ticket.subject }}
+                    </h1>
+
+                    <p class="text-sm text-slate-500 mt-2">
+                        گفتگوی مشتری با تیم پشتیبانی فرابین
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
+                    {% if ticket.status == 'open' %}bg-blue-50 text-blue-700
+                    {% elif ticket.status == 'in_progress' %}bg-amber-50 text-amber-700
+                    {% elif ticket.status == 'waiting' %}bg-orange-50 text-orange-700
+                    {% elif ticket.status == 'answered' %}bg-emerald-50 text-emerald-700
+                    {% else %}bg-slate-100 text-slate-600{% endif %}">
+
+                    <span class="w-2 h-2 rounded-full bg-current"></span>
+                    {{ ticket.get_status_display }}
+                </span>
+
+                <span class="px-4 py-2 rounded-xl text-sm font-semibold
+                    {% if ticket.priority == 'urgent' %}bg-red-50 text-red-700
+                    {% elif ticket.priority == 'high' %}bg-orange-50 text-orange-700
+                    {% elif ticket.priority == 'medium' %}bg-yellow-50 text-yellow-700
+                    {% else %}bg-slate-100 text-slate-600{% endif %}">
+                    {{ ticket.get_priority_display }}
+                </span>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+                <div class="flex items-center gap-3 p-4 rounded-xl text-sm
+                    {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-100
+                    {% elif message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-100
+                    {% else %}bg-blue-50 text-blue-700 border border-blue-100{% endif %}">
+                    <i data-lucide="{% if message.tags == 'error' %}alert-circle{% elif message.tags == 'success' %}check-circle{% else %}info{% endif %}" class="w-5 h-5"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+
+        <!-- Chat Section -->
+        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+
+            <!-- Chat Header -->
+            <div class="px-5 md:px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+
+                <div class="flex items-center gap-3">
+
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="messages-square" class="w-6 h-6"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="font-bold text-slate-800">
+                            گفتگوی پشتیبانی
+                        </h2>
+
+                        <p class="text-xs text-slate-400 mt-1">
+                            مکالمات و پیام‌های این تیکت
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="text-center bg-slate-50 rounded-xl px-4 py-2">
+                    <p class="text-lg font-bold text-slate-800">
+                        {{ ticket_messages|length }}
+                    </p>
+                    <p class="text-[10px] text-slate-400">پیام</p>
+                </div>
+
+            </div>
+
+
+            <!-- Chat Body -->
+            <div id="chat-body"
+                 class="p-5 md:p-7 space-y-7 bg-slate-50/80 min-h-[500px] max-h-[700px] overflow-y-auto">
+
+                <!-- Initial Message -->
+                <div class="flex justify-start">
+
+                    <div class="max-w-[90%] md:max-w-[80%]">
+
+                        <div class="flex items-center gap-2 mb-2">
+
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                                <i data-lucide="user-round" class="w-4 h-4"></i>
+                            </div>
+
+                            <div>
+                                <p class="text-xs font-bold text-slate-700">
+                                    {{ ticket.customer.get_full_name|default:ticket.customer.username }}
+                                </p>
+                                <p class="text-[10px] text-slate-400">پیام اولیه تیکت</p>
+                            </div>
+
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-2xl rounded-tr-sm p-4 shadow-sm">
+
+                            <p class="text-sm text-slate-700 leading-8 whitespace-pre-wrap">{{ ticket.description }}</p>
+
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 mt-2 px-1">
+                            {{ ticket.created_at|date:"Y/m/d - H:i" }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Conversation Messages -->
+                {% for msg in ticket_messages %}
+
+                    {% if msg.is_internal %}
+
+                        <!-- Internal Note -->
+                        <div class="flex justify-center">
+
+                            <div class="w-full md:w-[90%] bg-amber-50 border border-amber-200 rounded-2xl p-4">
+
+                                <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+
+                                    <div class="flex items-center gap-2 text-amber-800">
+                                        <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
+                                            <i data-lucide="lock" class="w-4 h-4"></i>
+                                        </div>
+
+                                        <div>
+                                            <p class="text-xs font-bold">یادداشت داخلی</p>
+                                            <p class="text-[10px] text-amber-600 mt-1">
+                                                قابل مشاهده فقط برای تیم پشتیبانی
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <span class="text-[10px] text-amber-600">
+                                        {{ msg.created_at|date:"Y/m/d - H:i" }}
+                                    </span>
+
+                                </div>
+
+                                <p class="text-sm text-amber-900 leading-8 whitespace-pre-wrap">
+                                    {{ msg.body }}
+                                </p>
+
+                                {% for attachment in msg.attachments.all %}
+                                    <a href="{{ attachment.file.url }}" target="_blank"
+                                       class="inline-flex items-center gap-2 mt-3 ml-2 bg-white border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800 hover:bg-amber-100 transition">
+                                        <i data-lucide="paperclip" class="w-4 h-4"></i>
+                                        {{ attachment.original_name }}
+                                    </a>
+                                {% endfor %}
+
+                                <div class="text-[11px] text-amber-700 mt-3">
+                                    ثبت توسط:
+                                    {{ msg.sender.get_full_name|default:msg.sender.username }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- Normal Message -->
+                        <div class="flex {% if msg.sender_id == ticket.customer_id %}justify-start{% else %}justify-end{% endif %}">
+
+                            <div class="max-w-[90%] md:max-w-[80%]">
+
+                                <div class="flex items-center gap-2 mb-2
+                                    {% if msg.sender_id != ticket.customer_id %}justify-end{% endif %}">
+
+                                    {% if msg.sender_id == ticket.customer_id %}
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                                            <i data-lucide="user-round" class="w-4 h-4"></i>
+                                        </div>
+                                    {% else %}
+                                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                            <i data-lucide="headset" class="w-4 h-4"></i>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="{% if msg.sender_id != ticket.customer_id %}text-left{% endif %}">
+                                        <p class="text-xs font-bold text-slate-700">
+                                            {{ msg.sender.get_full_name|default:msg.sender.username }}
+                                        </p>
+
+                                        <p class="text-[10px] text-slate-400 mt-1">
+                                            {% if msg.sender_id == ticket.customer_id %}
+                                                مشتری
+                                            {% else %}
+                                                تیم پشتیبانی
+                                            {% endif %}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="rounded-2xl p-4 shadow-sm
+                                    {% if msg.sender_id == ticket.customer_id %}
+                                        bg-white border border-slate-200 text-slate-700 rounded-tr-sm
+                                    {% else %}
+                                        bg-blue-600 text-white rounded-tl-sm
+                                    {% endif %}">
+
+                                    <p class="text-sm leading-8 whitespace-pre-wrap">{{ msg.body }}</p>
+
+                                    {% for attachment in msg.attachments.all %}
+                                        <a href="{{ attachment.file.url }}" target="_blank"
+                                           class="flex items-center gap-2 mt-3 p-3 rounded-xl text-xs
+                                           {% if msg.sender_id == ticket.customer_id %}
+                                               bg-slate-50 text-blue-700 border border-slate-100
+                                           {% else %}
+                                               bg-blue-700 text-blue-100 border border-blue-500
+                                           {% endif %}">
+                                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                                            {{ attachment.original_name }}
+                                            <i data-lucide="download" class="w-3 h-3 mr-auto"></i>
+                                        </a>
+                                    {% endfor %}
+
+                                </div>
+
+                                <p class="text-[11px] text-slate-400 mt-2 px-1
+                                    {% if msg.sender_id != ticket.customer_id %}text-left{% endif %}">
+                                    {{ msg.created_at|date:"Y/m/d - H:i" }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% empty %}
+
+                    <div class="text-center py-8">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                            <i data-lucide="message-circle" class="w-7 h-7"></i>
+                        </div>
+
+                        <p class="text-sm text-slate-500">
+                            هنوز پیامی در این گفتگو ثبت نشده است.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Message Composer -->
+            <div class="p-5 md:p-6 border-t border-slate-100 bg-white">
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="send_message">
+
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-50 transition">
+
+                        <textarea
+                            name="body"
+                            rows="4"
+                            placeholder="پیام خود را اینجا بنویسید..."
+                            class="w-full resize-none border-0 outline-none focus:ring-0 p-4 text-sm text-slate-700 placeholder:text-slate-400 leading-7"
+                        ></textarea>
+
+                        <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+                            <div class="flex flex-wrap items-center gap-4">
+
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-500 hover:text-blue-600 transition">
+
+                                    <i data-lucide="paperclip" class="w-4 h-4"></i>
+
+                                    <span>افزودن فایل</span>
+
+                                    <input type="file"
+                                           name="attachments"
+                                           multiple
+                                           class="hidden"
+                                           id="attachment-input">
+
+                                </label>
+
+                                <span id="file-count" class="text-xs text-slate-400"></span>
+
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-700">
+
+                                    <input type="checkbox"
+                                           name="is_internal"
+                                           class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+
+                                    یادداشت داخلی
+
+                                </label>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[.98] text-white px-6 py-3 rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/20 transition">
+
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                ارسال پیام
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+
+        <!-- Right Sidebar -->
+        <div class="xl:col-span-4 space-y-5">
+
+
+            <!-- Customer Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="font-bold text-slate-800">اطلاعات مشتری</h3>
+
+                    <span class="text-xs text-slate-400">پروفایل</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="user-round" class="w-6 h-6"></i>
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="font-bold text-sm text-slate-800">
+                            {{ ticket.customer.get_full_name|default:ticket.customer.username }}
+                        </p>
+
+                        <p class="text-xs text-slate-400 mt-1">
+                            {{ ticket.customer.username }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-slate-100 space-y-3">
+
+                    <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="text-slate-400">شماره موبایل</span>
+                        <span class="font-medium text-slate-700">
+                            {{ ticket.customer.phone|default:"ثبت نشده" }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 text-sm">
+                        <span class="text-slate-400">ایمیل</span>
+                        <span class="font-medium text-slate-700 truncate">
+                            {{ ticket.customer.email|default:"ثبت نشده" }}
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+{% if request.user.role == "agent" or request.user.role == "supervisor" %}
+
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-5">
+
+    <h3 class="font-bold text-lg mb-4">
+        ارجاع به کارمندان
+    </h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="refer_ticket">
+
+        <label class="block text-sm text-slate-600 mb-2">
+            انتخاب کارمندان
+        </label>
+
+        <select
+            name="employees"
+            multiple
+            required
+            class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            size="5"
+        >
+            {% for employee in employees %}
+                <option value="{{ employee.id }}">
+                    {{ employee.get_full_name|default:employee.username }}
+                </option>
+            {% empty %}
+                <option disabled>کارمندی ثبت نشده است</option>
+            {% endfor %}
+        </select>
+
+        <p class="text-xs text-slate-400 mt-2">
+            برای انتخاب چند کارمند، کلید Ctrl را نگه دارید.
+        </p>
+
+        <button
+            type="submit"
+            class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-3 font-medium"
+        >
+            ثبت ارجاع
+        </button>
+
+    </form>
+
+    <div class="border-t border-slate-100 mt-5 pt-4">
+
+        <h4 class="font-semibold text-sm mb-3">
+            کارمندان ارجاع‌شده
+        </h4>
+
+        {% for referral in referrals %}
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0">
+
+                <div>
+                    <p class="text-sm font-medium">
+                        {{ referral.referred_to.get_full_name|default:referral.referred_to.username }}
+                    </p>
+
+                    <p class="text-xs text-slate-400 mt-1">
+                        {{ referral.created_at|date:"Y/m/d H:i" }}
+                    </p>
+                </div>
+
+                <span class="text-xs text-green-600 bg-green-50 px-3 py-1 rounded-full">
+                    ارجاع شده
+                </span>
+
+            </div>
+        {% empty %}
+            <p class="text-sm text-slate-400">
+                هنوز به کارمندی ارجاع نشده است.
+            </p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+            <!-- Ticket Details -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
+                <h3 class="font-bold text-slate-800 mb-5">
+                    مشخصات تیکت
+                </h3>
+
+                <div class="space-y-4">
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="folder" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">دسته‌بندی</p>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {{ ticket.category.name }}
+                            </p>
+                        </div>
+
+                    </div>
+                    <div class="space-y-4">
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="folder" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">پروژه</p>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {{ ticket.project.name }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="flag" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">اولویت</p>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {{ ticket.get_priority_display }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="user-check" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">کارشناس مسئول</p>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {% if ticket.assigned_to %}
+                                    {{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username }}
+                                {% else %}
+                                    <span class="text-orange-600">تخصیص داده نشده</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-400 mb-1">تاریخ ایجاد</p>
+                            <p class="text-sm font-semibold text-slate-700">
+                                {{ ticket.created_at|date:"Y/m/d - H:i" }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Change Status -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
+                <div class="flex items-center gap-3 mb-5">
+
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-800">مدیریت وضعیت</h3>
+                        <p class="text-xs text-slate-400 mt-1">به‌روزرسانی وضعیت تیکت</p>
+                    </div>
+
+                </div>
+
+                <form method="POST" class="space-y-4">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_status">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">
+                            وضعیت جدید
+                        </label>
+
+                        <select name="status"
+                                class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition">
+
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}"
+                                    {% if ticket.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-2">
+                            توضیحات تغییر وضعیت
+                        </label>
+
+                        <textarea name="note"
+                                  rows="3"
+                                  placeholder="توضیحی درباره این تغییر بنویسید..."
+                                  class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-50 resize-none transition"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl py-3 text-sm font-semibold transition">
+
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        ثبت تغییرات
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- Status History -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+
+                <div class="flex items-center gap-3 mb-5">
+
+                    <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="font-bold text-slate-800">تاریخچه تغییرات</h3>
+                        <p class="text-xs text-slate-400 mt-1">سوابق وضعیت تیکت</p>
+                    </div>
+
+                </div>
+
+                <div class="space-y-5">
+
+                    {% for history in status_history %}
+
+                        <div class="relative pr-6 border-r-2 border-blue-100 pb-1">
+
+                            <div class="absolute -right-[7px] top-0 w-3 h-3 rounded-full bg-blue-500 border-2 border-white ring-2 ring-blue-100"></div>
+
+                            <p class="text-sm font-bold text-slate-800">
+                                {{ history.get_new_status_display }}
+                            </p>
+
+                            <p class="text-xs text-slate-400 mt-1">
+                                وضعیت قبلی:
+                                {{ history.get_previous_status_display|default:"---" }}
+                            </p>
+
+                            {% if history.note %}
+                                <div class="mt-2 p-3 rounded-xl bg-slate-50 text-xs text-slate-600 leading-6">
+                                    {{ history.note }}
+                                </div>
+                            {% endif %}
+
+                            <div class="text-[10px] text-slate-400 mt-2">
+                                {% if history.changed_by %}
+                                    {{ history.changed_by.username }}
+                                {% else %}
+                                    کاربر حذف‌شده
+                                {% endif %}
+                                · {{ history.created_at|date:"Y/m/d - H:i" }}
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="text-center py-5">
+                            <i data-lucide="clock" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+                            <p class="text-xs text-slate-400">
+                                هنوز تغییری ثبت نشده است.
+                            </p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+    // Scroll chat to latest message
+    const chatBody = document.getElementById("chat-body");
+
+    if (chatBody) {
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    // Show selected attachment count
+    const attachmentInput = document.getElementById("attachment-input");
+    const fileCount = document.getElementById("file-count");
+
+    if (attachmentInput && fileCount) {
+        attachmentInput.addEventListener("change", function () {
+            const count = this.files.length;
+
+            fileCount.textContent = count
+                ? count + " فایل انتخاب شد"
+                : "";
+        });
+    }
+
+    // Refresh icons if Lucide is available
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+{% endblock %}
