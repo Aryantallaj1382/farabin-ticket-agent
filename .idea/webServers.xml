@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebServers">
+    <option name="servers">
+      <webServer id="d371a2fb-e600-4cb8-bdfc-ff883676b50d" name="farabin">
+        <fileTransfer rootFolder="/var/www/farabin-support" accessType="SFTP" host="86.106.142.124" port="22" sshConfigId="64a14381-4482-4ac0-b68e-039e1c98eac8" sshConfig="root@86.106.142.124:22 password">
+          <advancedOptions>
+            <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
+          </advancedOptions>
+        </fileTransfer>
+      </webServer>
+    </option>
+  </component>
+</project>

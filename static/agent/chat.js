@@ -12,7 +12,6 @@ if (!session) {
   localStorage.setItem("fv_session", session);
 }
 sessLabel.textContent = session.slice(0, 8) + "…";
-
 const FLOW_LABELS = {
   "": "عمومی",
   faq: "پاسخ از مستندات",
